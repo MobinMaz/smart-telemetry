@@ -1,0 +1,71 @@
+
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { PrismaService } from '../prisma/prisma.service.js';
+import { CreateIndicatorDto } from './dto/create-indicator.dto.js';
+
+@Injectable()
+export class IndicatorsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(deviceId: number, dto: CreateIndicatorDto) {
+    const device = await this.prisma.device.findUnique({
+      where: { id: deviceId },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    return this.prisma.indicator.create({
+      data: {
+        code: dto.code,
+        name: dto.name,
+        description: dto.description,
+        color: dto.color,
+        isOn: dto.isOn ?? false,
+        deviceId,
+      },
+    });
+  }
+
+  async findByDevice(deviceId: number) {
+    const device = await this.prisma.device.findUnique({
+      where: { id: deviceId },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    return this.prisma.indicator.findMany({
+      where: { deviceId },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  async findEvents(deviceId: number, indicatorId: number) {
+    const indicator = await this.prisma.indicator.findFirst({
+      where: {
+        id: indicatorId,
+        deviceId,
+      },
+    });
+
+    if (!indicator) {
+      throw new NotFoundException('Indicator not found');
+    }
+
+    return this.prisma.indicatorEvent.findMany({
+      where: {
+        indicatorId,
+      },
+      orderBy: {
+        occurredAt: 'desc',
+      },
+    });
+  }
+}

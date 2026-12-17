@@ -1,0 +1,52 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Device {
+  id        Int         @id @default(autoincrement())
+  name      String
+  location  String
+  status    String      @default("offline")
+
+  indicators Indicator[]
+
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Indicator {
+  id          Int       @id @default(autoincrement())
+  code        String
+  name        String
+  description String?
+  color       String?
+  isOn        Boolean   @default(false)
+
+  deviceId    Int
+  device      Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  events      IndicatorEvent[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([deviceId, code])
+  @@index([deviceId])
+}
+
+model IndicatorEvent {
+  id          Int       @id @default(autoincrement())
+  isOn        Boolean
+  occurredAt  DateTime  @default(now())
+
+  indicatorId Int
+  indicator   Indicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+
+  @@index([indicatorId, occurredAt])
+}
