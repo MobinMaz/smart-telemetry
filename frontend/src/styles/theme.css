@@ -1,0 +1,89 @@
+
+/* Brand colors and Light Theme */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-brand: #10264E;
+  --color-accent: #1755A6;
+  --color-accent-hover: #123F80;
+
+  --color-background: #F1F5F9;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #E8EEF6;
+
+  --color-text: #10264E;
+  --color-text-secondary: #64748B;
+
+  --color-border: #DCE4EF;
+
+  --color-success: #16A34A;
+  --color-warning: #EAB308;
+  --color-danger: #DC2626;
+  --color-info: #2563EB;
+
+  --color-input: #FFFFFF;
+  --color-overlay: rgba(15, 23, 42, 0.45);
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-brand: #10264E;
+  --color-accent: #3B82F6;
+  --color-accent-hover: #60A5FA;
+
+  --color-background: #0B1220;
+  --color-surface: #162238;
+  --color-surface-secondary: #1D2C45;
+
+  --color-text: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+
+  --color-border: #293950;
+
+  --color-success: #22C55E;
+  --color-warning: #FACC15;
+  --color-danger: #EF4444;
+  --color-info: #60A5FA;
+
+  --color-input: #162238;
+  --color-overlay: rgba(0, 0, 0, 0.65);
+}
+
+/* Global transitions */
+html {
+  background: var(--color-background);
+  direction: rtl;
+}
+body {
+    font-family: 'Vazirmatn', sans-serif;
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-text);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
