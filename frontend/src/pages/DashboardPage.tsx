@@ -3,6 +3,25 @@ import { useDevices } from '../hooks/useDevices'
 import { useDashboardStats } from '../hooks/useDashboardStats'
 
 import DeviceCard from '../components/dashboard/DeviceCard'
+import Skeleton from '../components/ui/Skeleton'
+
+function DeviceCardSkeleton() {
+  return (
+    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-6 w-16 rounded-full" />
+      </div>
+
+      <Skeleton className="mt-5 h-4 w-24" />
+
+      <div className="mt-6 flex items-center justify-between">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-8 w-8 rounded-lg" />
+      </div>
+    </div>
+  )
+}
 
 function DashboardPage() {
   const {
@@ -23,10 +42,41 @@ function DashboardPage() {
     indicatorsError,
   } = useDashboardStats(devices ?? [])
 
-  return (
-    <main className="min-w-0 p-4 text-[var(--color-text)] transition-colors duration-200 md:p-8">
+  const stats = [
+    {
+      label: 'تعداد کل تابلوها',
+      value: totalDevices,
+      icon: '▤',
+      color: 'text-[var(--color-text)]',
+      loading: isLoading,
+    },
+    {
+      label: 'تابلوهای آنلاین',
+      value: onlineDevices,
+      icon: '●',
+      color: 'text-[var(--color-success)]',
+      loading: isLoading,
+    },
+    {
+      label: 'تابلوهای آفلاین',
+      value: offlineDevices,
+      icon: '●',
+      color: 'text-[var(--color-danger)]',
+      loading: isLoading,
+    },
+    {
+      label: 'چراغ‌های روشن',
+      value: activeIndicators,
+      icon: '⚠',
+      color: 'text-[var(--color-warning)]',
+      loading: indicatorsLoading,
+    },
+  ]
 
-      {/* نمای کلی */}
+  return (
+    <main className="min-w-0 p-4 text-[var(--color-text)] md:p-8">
+
+      {/* Overview */}
       <section className="mb-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm md:p-7">
 
         <div className="mb-6">
@@ -40,76 +90,46 @@ function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-[var(--color-text-secondary)]">
+                  {stat.label}
+                </p>
 
-          {/* کل تابلوها */}
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                تعداد کل تابلوها
-              </p>
-              <span className="text-2xl">▤</span>
+                <span className={`text-2xl ${stat.color}`} aria-hidden="true">
+                  {stat.icon}
+                </span>
+              </div>
+
+              {stat.loading ? (
+                <Skeleton className="mt-5 h-9 w-16" />
+              ) : (
+                <p className={`mt-4 text-3xl font-bold ${stat.color}`}>
+                  {stat.label === 'چراغ‌های روشن' && indicatorsError
+                    ? '—'
+                    : stat.value}
+                </p>
+              )}
+
+              {stat.label === 'چراغ‌های روشن' && (
+                <div className="mt-2 flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
+                  <span>مجموع چراغ‌ها:</span>
+
+                  {indicatorsLoading ? (
+                    <Skeleton className="h-3 w-8" />
+                  ) : indicatorsError ? (
+                    <span>—</span>
+                  ) : (
+                    <span>{totalIndicators}</span>
+                  )}
+                </div>
+              )}
             </div>
-
-            <p className="mt-4 text-3xl font-bold">
-              {isLoading ? '...' : totalDevices}
-            </p>
-          </div>
-
-          {/* تابلوهای آنلاین */}
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                تابلوهای آنلاین
-              </p>
-              <span className="text-2xl text-green-500">●</span>
-            </div>
-
-            <p className="mt-4 text-3xl font-bold text-green-500">
-              {isLoading ? '...' : onlineDevices}
-            </p>
-          </div>
-
-          {/* تابلوهای آفلاین */}
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                تابلوهای آفلاین
-              </p>
-              <span className="text-2xl text-red-500">●</span>
-            </div>
-
-            <p className="mt-4 text-3xl font-bold text-red-500">
-              {isLoading ? '...' : offlineDevices}
-            </p>
-          </div>
-
-          {/* چراغ‌های روشن */}
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                چراغ‌های روشن
-              </p>
-              <span className="text-2xl text-yellow-500">⚠</span>
-            </div>
-
-            <p className="mt-4 text-3xl font-bold text-yellow-500">
-              {indicatorsLoading
-                ? '...'
-                : indicatorsError
-                  ? '—'
-                  : activeIndicators}
-            </p>
-
-            <p className="mt-2 text-xs text-[var(--color-text-secondary)]">
-              مجموع چراغ‌ها:{' '}
-              {indicatorsLoading
-                ? '...'
-                : indicatorsError
-                  ? '—'
-                  : totalIndicators}
-            </p>
-          </div>
-
+          ))}
         </div>
 
         {indicatorsError && (
@@ -120,11 +140,10 @@ function DashboardPage() {
 
       </section>
 
-      {/* فهرست تابلوها */}
+      {/* Devices */}
       <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm md:p-7">
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-
           <div>
             <h2 className="text-lg font-bold">
               تابلوهای برق
@@ -143,18 +162,18 @@ function DashboardPage() {
           >
             بروزرسانی
           </button>
-
         </div>
 
         {isLoading && (
-          <p className="py-8 text-center text-sm text-[var(--color-text-secondary)]">
-            در حال دریافت اطلاعات تابلوها...
-          </p>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <DeviceCardSkeleton key={index} />
+            ))}
+          </div>
         )}
 
         {isError && (
           <div className="rounded-xl border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 p-5 text-center">
-
             <p className="font-semibold text-[var(--color-danger)]">
               دریافت اطلاعات با خطا مواجه شد.
             </p>
@@ -170,7 +189,6 @@ function DashboardPage() {
             >
               تلاش مجدد
             </button>
-
           </div>
         )}
 
@@ -182,19 +200,16 @@ function DashboardPage() {
 
         {!isLoading && !isError && devices && devices.length > 0 && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-
             {devices.map((device) => (
               <DeviceCard
                 key={device.id}
                 device={device}
               />
             ))}
-
           </div>
         )}
 
       </section>
-
     </main>
   )
 }
