@@ -685,6 +685,7 @@ export const DeviceScalarFieldEnum = {
   name: 'name',
   location: 'location',
   status: 'status',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -1,8 +1,8 @@
-
 import {
   Controller,
   Get,
   Post,
+  Delete,
   Param,
   Body,
 } from '@nestjs/common';
@@ -32,5 +32,10 @@ export class DevicesController {
       createDeviceDto.name,
       createDeviceDto.location,
     );
+  }
+
+  @Delete(':id')
+  softDelete(@Param('id') id: string) {
+    return this.devicesService.softDelete(Number(id));
   }
 }

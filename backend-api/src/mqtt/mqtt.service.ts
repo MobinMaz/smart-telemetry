@@ -40,7 +40,7 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly websocketGateway: WebsocketGateway,
-  ) {}
+  ) { }
 
   // اتصال به MQTT هنگام راه‌اندازی NestJS
   onModuleInit() {
@@ -125,10 +125,12 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
 
       // ذخیره تغییرات در یک تراکنش
       await this.prisma.$transaction(async (tx) => {
-        const device = await tx.device.findUnique({
-          where: { id: topicDeviceId },
+        const device = await tx.device.findFirst({
+          where: {
+            id: topicDeviceId,
+            deletedAt: null,
+          },
         });
-
         if (!device) {
           this.logger.warn(`Device ${topicDeviceId} not found`);
           return;
@@ -192,8 +194,7 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
 
     } catch (error) {
       this.logger.error(
-        `Failed to process MQTT message: ${
-          error instanceof Error ? error.message : String(error)
+        `Failed to process MQTT message: ${error instanceof Error ? error.message : String(error)
         }`,
       );
     }

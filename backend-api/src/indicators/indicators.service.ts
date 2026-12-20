@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -12,8 +11,11 @@ export class IndicatorsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(deviceId: number, dto: CreateIndicatorDto) {
-    const device = await this.prisma.device.findUnique({
-      where: { id: deviceId },
+    const device = await this.prisma.device.findFirst({
+      where: {
+        id: deviceId,
+        deletedAt: null,
+      },
     });
 
     if (!device) {
@@ -33,8 +35,11 @@ export class IndicatorsService {
   }
 
   async findByDevice(deviceId: number) {
-    const device = await this.prisma.device.findUnique({
-      where: { id: deviceId },
+    const device = await this.prisma.device.findFirst({
+      where: {
+        id: deviceId,
+        deletedAt: null,
+      },
     });
 
     if (!device) {
@@ -48,6 +53,17 @@ export class IndicatorsService {
   }
 
   async findEvents(deviceId: number, indicatorId: number) {
+    const device = await this.prisma.device.findFirst({
+      where: {
+        id: deviceId,
+        deletedAt: null,
+      },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
     const indicator = await this.prisma.indicator.findFirst({
       where: {
         id: indicatorId,

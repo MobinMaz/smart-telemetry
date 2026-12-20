@@ -13,6 +13,7 @@ model Device {
   name      String
   location  String
   status    String      @default("offline")
+  deletedAt DateTime?
 
   indicators Indicator[]
 
