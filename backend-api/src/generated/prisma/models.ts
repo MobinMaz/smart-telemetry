@@ -11,4 +11,5 @@
 export type * from './models/Device.js'
 export type * from './models/Indicator.js'
 export type * from './models/IndicatorEvent.js'
+export type * from './models/AdminAccount.js'
 export type * from './commonInputTypes.js'

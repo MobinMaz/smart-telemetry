@@ -56,3 +56,8 @@ export type Indicator = Prisma.IndicatorModel
  * 
  */
 export type IndicatorEvent = Prisma.IndicatorEventModel
+/**
+ * Model AdminAccount
+ * 
+ */
+export type AdminAccount = Prisma.AdminAccountModel

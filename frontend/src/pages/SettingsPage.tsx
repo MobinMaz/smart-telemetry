@@ -1,6 +1,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 
+import AccountSettings from '../components/AccountSettings'
 import { useTheme } from '../app/providers/useTheme'
 import { useTelemetryConnectionStore } from '../stores/telemetryConnectionStore'
 import api from '../lib/api'
@@ -90,9 +91,11 @@ function SettingsPage() {
         </h2>
 
         <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-          مدیریت ظاهر، بررسی ارتباطات و اطلاعات سامانه تلمتری هوشمند
+          مدیریت حساب، ظاهر، بررسی ارتباطات و اطلاعات سامانه تلمتری هوشمند
         </p>
       </section>
+
+      <AccountSettings />
 
       {/* Theme Settings */}
       <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
@@ -102,7 +105,7 @@ function SettingsPage() {
           </h3>
 
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-            پوسته موردنظر خود را انتخاب کن.
+            انتخاب شما در همین مرورگر ذخیره می‌شود.
           </p>
         </div>
 
@@ -134,11 +137,11 @@ function SettingsPage() {
                   حالت روشن
                 </p>
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                  Light Mode
+                  {theme === 'light' ? 'انتخاب شده' : 'انتخاب حالت روشن'}
                 </p>
               </div>
 
-              <span className="text-xl">
+              <span className="text-xl" aria-hidden="true">
                 {theme === 'light' ? '✓' : '☀️'}
               </span>
             </div>
@@ -171,11 +174,11 @@ function SettingsPage() {
                   حالت تاریک
                 </p>
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                  Dark Mode
+                  {theme === 'dark' ? 'انتخاب شده' : 'انتخاب حالت تاریک'}
                 </p>
               </div>
 
-              <span className="text-xl">
+              <span className="text-xl" aria-hidden="true">
                 {theme === 'dark' ? '✓' : '🌙'}
               </span>
             </div>
@@ -191,7 +194,7 @@ function SettingsPage() {
           </h3>
 
           <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-            وضعیت ارتباط Frontend با Backend
+            این بخش اتصال مرورگر به سرور را نشان می‌دهد. وضعیت هر تابلو را در صفحه خودش بررسی کنید.
           </p>
         </div>
 
@@ -208,7 +211,7 @@ function SettingsPage() {
                   REST API
                 </p>
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                  ارتباط HTTP با Backend
+                  دریافت اطلاعات تابلوها
                 </p>
               </div>
             </div>
@@ -233,7 +236,7 @@ function SettingsPage() {
                   WebSocket
                 </p>
                 <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                  ارتباط Real-time تلمتری
+                  دریافت تغییرات لحظه‌ای چراغ‌ها
                 </p>
               </div>
             </div>
@@ -250,7 +253,7 @@ function SettingsPage() {
         <div className="mt-5 space-y-3">
           <div>
             <p className="mb-1 text-xs text-[var(--color-text-secondary)]">
-              Backend Base URL
+              نشانی سرور
             </p>
 
             <div dir="ltr" className="overflow-x-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-left text-sm text-[var(--color-text)]">
@@ -264,7 +267,7 @@ function SettingsPage() {
             disabled={apiChecking}
             className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {apiChecking ? 'در حال بررسی...' : 'بررسی مجدد REST API'}
+            {apiChecking ? 'در حال بررسی…' : 'بررسی دوباره اتصال به سرور'}
           </button>
         </div>
       </section>

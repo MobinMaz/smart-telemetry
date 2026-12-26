@@ -1,0 +1,37 @@
+.account-shield {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--tint);
+  color: var(--color-accent);
+  border-radius: 1rem;
+}
+
+.account-settings label { font-size: .9rem; font-weight: 700; }
+.account-settings fieldset p { margin-top: .5rem; font-size: .8125rem; color: var(--color-text-secondary); }
+.account-settings input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin-top: .5rem;
+  border: 1px solid var(--color-metal-dark);
+  border-radius: .75rem;
+  padding: .8rem 1rem;
+}
+
+.account-settings input[autocomplete$="password"] { padding-right: 6rem; }
+.account-reveal {
+  position: absolute;
+  right: .75rem;
+  inset-block: 0;
+  color: var(--color-accent);
+  font-size: .8125rem;
+}
+
+.account-choice { display: flex; align-items: center; gap: .75rem; min-height: 44px; cursor: pointer; }
+.account-settings .account-choice input {
+  min-height: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--action);
+}

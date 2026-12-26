@@ -1,0 +1,95 @@
+.grid-switch {
+  position: relative;
+  --track: 104px;
+  --disc: 34px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-height: 44px;
+  border-radius: 30px;
+  touch-action: manipulation;
+}
+
+.grid-switch-ring {
+  position: absolute;
+  width: var(--track);
+  height: calc(var(--disc) + 8px);
+  border-radius: inherit;
+  border: 2px solid #bc6700;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.grid-switch[aria-checked="true"] .grid-switch-ring { border-color: #68dcff; }
+
+.grid-switch-sky {
+  position: relative;
+  display: block;
+  width: var(--track);
+  height: calc(var(--disc) + 8px);
+  overflow: hidden;
+  border-radius: inherit;
+  color: #29597b;
+  background: linear-gradient(155deg, #72ccff, #ffe9ae);
+  box-shadow: inset 0 0 0 1px #25446866, inset 0 2px 4px #0f395327;
+}
+
+.grid-switch-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #07162f, #174876);
+  box-shadow: inset 0 0 0 1px #72caff66;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+.grid-switch-sky > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.grid-switch-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: #fff3bd;
+  color: #a44c00;
+  box-shadow: inset 0 0 0 2px white, 0 2px 5px #0b315359, 0 0 10px #ffe787;
+}
+
+.grid-switch-knob svg { position: absolute; inset: 15%; width: 70%; }
+.grid-switch-moon, .grid-switch-stars { opacity: 0; transform: rotate(-80deg) scale(.5); }
+.grid-switch[aria-checked="true"] .grid-switch-sky { color: #99cafa; }
+.grid-switch[aria-checked="true"] .grid-switch-sky::before { opacity: 1; }
+.grid-switch[aria-checked="true"] .grid-switch-knob {
+  transform: translateX(calc(var(--track) - var(--disc) - 8px));
+  background: #c4eeff;
+  color: #11386c;
+  box-shadow: inset 0 0 0 2px #effaff, 0 0 12px #61dafa88;
+}
+.grid-switch[aria-checked="true"] :is(.grid-switch-moon, .grid-switch-stars) { opacity: 1; transform: none; }
+.grid-switch[aria-checked="true"] .grid-switch-sun { opacity: 0; transform: rotate(100deg) scale(.5); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid-switch-sky { transition: color 350ms, scale 150ms; }
+  .grid-switch-sky::before { transition: opacity 400ms; }
+  .grid-switch-knob {
+    transition: transform 480ms cubic-bezier(.42,0,.2,1.08), background-color 350ms, color 350ms;
+  }
+  .grid-switch-knob svg, .grid-switch-stars { transition: transform 460ms, opacity 300ms; }
+  .grid-switch:active .grid-switch-sky { scale: .96; }
+}
+
+@media (hover: hover) {
+  .grid-switch:hover { box-shadow: 0 0 0 3px var(--tint); }
+}
+
+@media (max-width: 420px) {
+  .grid-switch { --track: 82px; --disc: 26px; }
+}

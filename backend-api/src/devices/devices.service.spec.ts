@@ -12,6 +12,7 @@ describe('DevicesService', () => {
       findFirst: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      updateManyAndReturn: vi.fn(),
     },
   };
 
@@ -98,6 +99,23 @@ describe('DevicesService', () => {
       await expect(service.findOne(999)).rejects.toThrow(
         NotFoundException,
       );
+    });
+  });
+
+  describe('update', () => {
+    it('updates metadata only on a non-deleted device', async () => {
+      const row = { id: 3, name: 'Panel', location: 'A', status: 'online' };
+      prismaMock.device.updateManyAndReturn.mockResolvedValueOnce([row]);
+      await expect(service.update(3, ' Panel ', 'A')).resolves.toEqual(row);
+      expect(prismaMock.device.updateManyAndReturn).toHaveBeenCalledWith({
+        where: { id: 3, deletedAt: null },
+        data: { name: 'Panel', location: 'A' },
+      });
+    });
+
+    it('rejects deleted or missing devices', async () => {
+      prismaMock.device.updateManyAndReturn.mockResolvedValueOnce([]);
+      await expect(service.update(3, 'Panel', 'A')).rejects.toThrow(NotFoundException);
     });
   });
 

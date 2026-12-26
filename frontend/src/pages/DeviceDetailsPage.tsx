@@ -1,6 +1,6 @@
 
-import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Suspense, useMemo, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
 
 import { useDevices } from '../hooks/useDevices'
@@ -10,6 +10,7 @@ import { getIndicatorEvents } from '../services/indicatorEventService'
 import type { Indicator } from '../types/indicator'
 import type { IndicatorEvent } from '../types/indicatorEvent'
 
+import IndicatorSetup from '../components/IndicatorSetup'
 import ElectricalPanel from '../components/3d/ElectricalPanel'
 
 const PAGE_SIZE = 10
@@ -121,6 +122,19 @@ function StatCard({
 function DeviceDetailsPage() {
     const { id } = useParams()
     const navigate = useNavigate()
+    const { state } = useLocation()
+    const origin = state?.origin
+    const backLabel = origin === 'dashboard' ? 'نمای کلی'
+        : origin === 'alerts' ? 'هشدارها'
+        : origin === 'events' ? 'رویدادها'
+        : 'تابلوهای برق'
+
+    function returnToSource() {
+        if (['dashboard', 'alerts', 'events', 'devices'].includes(origin)) {
+            return navigate(-1)
+        }
+        return navigate('/devices', { replace: true })
+    }
 
     const [indicatorFilter, setIndicatorFilter] = useState('all')
     const [statusFilter, setStatusFilter] = useState('all')
@@ -133,6 +147,7 @@ function DeviceDetailsPage() {
         data: devices = [],
         isLoading: devicesLoading,
         isError: devicesError,
+        refetch: retryDevices,
     } = useDevices()
 
     const {
@@ -307,10 +322,10 @@ function DeviceDetailsPage() {
 
                 <button
                     type="button"
-                    onClick={() => navigate('/devices')}
+                    onClick={returnToSource}
                     className="mt-4 text-sm text-[var(--color-accent)]"
                 >
-                    بازگشت به تابلوها
+                    بازگشت به {backLabel}
                 </button>
             </main>
         )
@@ -318,8 +333,13 @@ function DeviceDetailsPage() {
 
     if (devicesLoading) {
         return (
-            <main className="p-6 text-center text-[var(--color-text-secondary)]">
-                در حال دریافت اطلاعات تابلو...
+            <main aria-busy="true" className="p-6 text-center text-[var(--color-text-secondary)]">
+                <div aria-hidden="true" className="mb-4 space-y-5">
+                    <div className="skeleton h-7 w-40 rounded-lg" />
+                    <div className="skeleton h-24 rounded-xl" />
+                    <div className="skeleton h-72 rounded-2xl" />
+                </div>
+                در حال دریافت اطلاعات تابلو…
             </main>
         )
     }
@@ -327,7 +347,10 @@ function DeviceDetailsPage() {
     if (devicesError) {
         return (
             <main className="p-6 text-center text-[var(--color-danger)]">
-                دریافت اطلاعات تابلو ناموفق بود.
+                <p>اطلاعات تابلو دریافت نشد.</p>
+                <button type="button" className="panel-shortcut mt-4" onClick={() => void retryDevices()}>
+                    تلاش مجدد
+                </button>
             </main>
         )
     }
@@ -341,26 +364,26 @@ function DeviceDetailsPage() {
 
                 <button
                     type="button"
-                    onClick={() => navigate('/devices')}
+                    onClick={returnToSource}
                     className="mt-4 text-sm text-[var(--color-accent)]"
                 >
-                    بازگشت به تابلوها
+                    بازگشت به {backLabel}
                 </button>
             </main>
         )
     }
 
     return (
-        <main className="min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
+        <main className="device-detail min-w-0 space-y-4 p-3 sm:p-5 lg:px-7">
 
             {/* Header */}
             <section>
                 <button
                     type="button"
-                    onClick={() => navigate('/devices')}
-                    className="mb-4 text-sm text-[var(--color-accent)] hover:underline"
+                    onClick={returnToSource}
+                    className="mb-2 text-sm text-[var(--color-accent)] hover:underline"
                 >
-                    ← بازگشت به تابلوهای برق
+                    → بازگشت به {backLabel}
                 </button>
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -381,7 +404,7 @@ function DeviceDetailsPage() {
             </section>
 
             {/* Device Information */}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <section className="panel-meta grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
                     <p className="text-xs text-[var(--color-text-secondary)]">
                         موقعیت نصب
@@ -393,22 +416,32 @@ function DeviceDetailsPage() {
 
                 <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
                     <p className="text-xs text-[var(--color-text-secondary)]">
-                        وضعیت ذخیره‌شده در Backend
+                        وضعیت ثبت‌شده در سامانه
                     </p>
                     <p className="mt-2 font-bold text-[var(--color-text)]">
                         {device.status}
                     </p>
-                    <p className="mt-1 text-[10px] text-[var(--color-text-secondary)]">
+                    <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
                         این وضعیت لزوماً نشان‌دهنده اتصال لحظه‌ای تابلو نیست.
                     </p>
                 </div>
             </section>
 
+            {!indicatorsLoading && !indicatorsError && (
+                <IndicatorSetup key={device.id} deviceId={device.id} indicators={indicators} />
+            )}
+
             {/* 3D Electrical Panel */}
-            <ElectricalPanel
-                indicators={indicators}
-                name={device.name}
-            />
+            <Suspense fallback={
+                <div role="status" className="panel-stage grid place-items-center rounded-2xl text-sm text-white">
+                    در حال بارگذاری مدل سه‌بعدی…
+                </div>
+            }>
+                <ElectricalPanel
+                    indicators={indicators}
+                    name={device.name}
+                />
+            </Suspense>
             {/* Loading and Error */}
             {indicatorsError && (
                 <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-500">
@@ -417,8 +450,9 @@ function DeviceDetailsPage() {
             )}
 
             {indicatorsLoading ? (
-                <div className="py-10 text-center text-sm text-[var(--color-text-secondary)]">
-                    در حال دریافت اطلاعات چراغ‌ها...
+                <div role="status" className="py-4 text-center text-sm text-[var(--color-text-secondary)]">
+                    <div className="skeleton mb-3 h-20 rounded-xl" aria-hidden="true" />
+                    در حال دریافت اطلاعات چراغ‌ها…
                 </div>
             ) : (
                 <>
@@ -475,14 +509,14 @@ function DeviceDetailsPage() {
                                     {indicators.length > 0 && (
                                         <>
                                             <div
-                                                className="bg-red-500 transition-all"
+                                                className="bg-red-500 transition-[width]"
                                                 style={{
                                                     width: `${(activeIndicators.length / indicators.length) * 100}%`,
                                                 }}
                                             />
 
                                             <div
-                                                className="bg-emerald-500 transition-all"
+                                                className="bg-emerald-500 transition-[width]"
                                                 style={{
                                                     width: `${(inactiveIndicators.length / indicators.length) * 100}%`,
                                                 }}
@@ -647,7 +681,7 @@ function DeviceDetailsPage() {
 
                                             <div className="mt-5 grid grid-cols-2 gap-2">
                                                 <div className="rounded-lg bg-[var(--color-surface-secondary)] p-3">
-                                                    <p className="text-[10px] text-[var(--color-text-secondary)]">
+                                                    <p className="text-xs text-[var(--color-text-secondary)]">
                                                         کل رویدادها
                                                     </p>
                                                     <p className="mt-1 font-bold text-[var(--color-text)]">
@@ -656,7 +690,7 @@ function DeviceDetailsPage() {
                                                 </div>
 
                                                 <div className="rounded-lg bg-[var(--color-surface-secondary)] p-3">
-                                                    <p className="text-[10px] text-[var(--color-text-secondary)]">
+                                                    <p className="text-xs text-[var(--color-text-secondary)]">
                                                         آخرین تغییر
                                                     </p>
                                                     <p className="mt-1 text-xs font-medium text-[var(--color-text)]">
@@ -698,6 +732,7 @@ function DeviceDetailsPage() {
                         {/* Filters */}
                         <div className="flex flex-wrap gap-3 p-4">
                             <select
+                                aria-label="فیلتر چراغ"
                                 value={indicatorFilter}
                                 onChange={(event) => {
                                     setIndicatorFilter(event.target.value)
@@ -718,6 +753,7 @@ function DeviceDetailsPage() {
                             </select>
 
                             <select
+                                aria-label="فیلتر وضعیت چراغ"
                                 value={statusFilter}
                                 onChange={(event) => {
                                     setStatusFilter(event.target.value)
@@ -747,7 +783,8 @@ function DeviceDetailsPage() {
 
                         {eventsLoading ? (
                             <div className="p-8 text-center text-sm text-[var(--color-text-secondary)]">
-                                در حال دریافت تاریخچه...
+                                <div className="skeleton mb-3 h-16 rounded-lg" aria-hidden="true" />
+                                در حال دریافت تاریخچه…
                             </div>
                         ) : paginatedEvents.length === 0 ? (
                             <div className="p-8 text-center text-sm text-[var(--color-text-secondary)]">
@@ -791,7 +828,7 @@ function DeviceDetailsPage() {
                                                 {event.isOn ? 'چراغ روشن شد' : 'چراغ خاموش شد'}
                                             </span>
 
-                                            <span className="text-[10px] text-[var(--color-text-secondary)]">
+                                            <span className="text-xs text-[var(--color-text-secondary)]">
                                                 {formatDate(event.occurredAt)}
                                             </span>
                                         </div>

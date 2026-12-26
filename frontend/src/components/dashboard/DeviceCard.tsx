@@ -1,4 +1,6 @@
 
+import { Link } from 'react-router-dom'
+import Skeleton from '../ui/Skeleton'
 import { useIndicators } from '../../hooks/useIndicators'
 import type { Device } from '../../types/device'
 
@@ -23,7 +25,7 @@ function DeviceCard({ device }: DeviceCardProps) {
   } = useIndicators(device.id)
 
   return (
-    <article className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5 transition hover:border-[var(--color-accent)]">
+    <article className="device-card rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5 transition hover:border-[var(--color-accent)]">
 
       {/* اطلاعات تابلو */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -40,9 +42,9 @@ function DeviceCard({ device }: DeviceCardProps) {
         <span
           className={`rounded-full px-3 py-1 text-xs font-semibold ${
             device.status === 'online'
-              ? 'bg-green-500/10 text-green-500'
+              ? 'bg-green-500/10 text-[var(--color-success)]'
               : device.status === 'offline'
-                ? 'bg-red-500/10 text-red-500'
+                ? 'bg-red-500/10 text-[var(--color-danger)]'
                 : 'bg-gray-500/10 text-[var(--color-text-secondary)]'
           }`}
         >
@@ -54,10 +56,18 @@ function DeviceCard({ device }: DeviceCardProps) {
         </span>
       </div>
 
-      <div className="mt-5 border-t border-[var(--color-border)] pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-2">
         <p className="text-xs text-[var(--color-text-secondary)]">
           شناسه تابلو: {device.id}
         </p>
+        <Link
+          to={`/devices/${device.id}`}
+          state={{ origin: 'dashboard' }}
+          aria-label={`جزئیات و نمای سه‌بعدی ${device.name}`}
+          className="panel-shortcut"
+        >
+          جزئیات و نمای سه‌بعدی ←
+        </Link>
       </div>
 
       {/* چراغ‌های هشدار */}
@@ -73,14 +83,17 @@ function DeviceCard({ device }: DeviceCardProps) {
             disabled={isLoading}
             className="text-xs text-[var(--color-accent)] hover:underline disabled:opacity-50"
           >
-            بروزرسانی
+            به‌روزرسانی
           </button>
         </div>
 
         {isLoading && (
-          <p className="py-4 text-center text-xs text-[var(--color-text-secondary)]">
-            در حال دریافت اطلاعات چراغ‌ها...
-          </p>
+          <div role="status">
+            <Skeleton className="h-16 w-full" />
+            <p className="mt-2 text-center text-xs text-[var(--color-text-secondary)]">
+              در حال دریافت اطلاعات چراغ‌ها…
+            </p>
+          </div>
         )}
 
         {isError && (
@@ -98,10 +111,10 @@ function DeviceCard({ device }: DeviceCardProps) {
         )}
 
         {!isLoading && !isError && indicators && indicators.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="indicator-grid grid gap-3">
             {indicators.map((indicator) => {
               const lightColor =
-                indicatorColors[indicator.color.toLowerCase()] ?? '#94A3B8'
+                indicatorColors[(indicator.color ?? '').toLowerCase()] ?? '#94A3B8'
 
               return (
                 <div

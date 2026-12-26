@@ -1,8 +1,10 @@
 
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { useDevices } from '../hooks/useDevices'
+import DeviceEditor, { TopicHint } from '../components/DeviceEditor'
+import type { Device } from '../types/device'
 import Skeleton from '../components/ui/Skeleton'
 
 function StatSkeleton() {
@@ -35,8 +37,20 @@ function DeviceSkeleton() {
 }
 
 function DevicesPage() {
-  const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [editor, setEditor] = useState<{ device: Device | null } | null>(null)
+  const [saved, setSaved] = useState<Device | null>(null)
+
+  const [params, setParams] = useSearchParams()
+  const search = params.get('q') ?? ''
+  const status = params.get('status')
+  const statusFilter = status === 'online' || status === 'offline' ? status : 'all'
+
+  function updateFilter(key: 'status' | 'q', value: string) {
+    const next = new URLSearchParams(params)
+    if (!value || (key === 'status' && value === 'all')) next.delete(key)
+    else next.set(key, value)
+    setParams(next, { replace: true })
+  }
 
   const {
     data: devices,
@@ -71,18 +85,48 @@ function DevicesPage() {
     devices?.filter((device) => device.status === 'offline').length ?? 0
 
   return (
-    <main className="min-w-0 p-4 text-[var(--color-text)] md:p-8">
+    <main aria-busy={isLoading} className="min-w-0 p-4 text-[var(--color-text)] md:p-8">
 
       {/* Page heading */}
       <section className="mb-6">
-        <h2 className="text-xl font-bold md:text-2xl">
-          تابلوهای برق
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold md:text-2xl">تابلوهای برق</h2>
+          <button type="button" className="refresh-action rounded-xl px-5 text-sm"
+            onClick={() => setEditor({ device: null })}>
+            + افزودن دستگاه
+          </button>
+        </div>
 
         <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
           مشاهده، جست‌وجو و بررسی تابلوهای ثبت‌شده در سامانه
         </p>
       </section>
+
+      {editor && (
+        <DeviceEditor
+          device={editor.device}
+          onCancel={() => setEditor(null)}
+          onSaved={(device) => {
+            setEditor(null)
+            setSaved(device)
+          }}
+        />
+      )}
+
+      {saved && (
+        <section className="mb-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="text-sm font-bold">{saved.name} ذخیره شد.</p>
+            <div className="flex gap-2">
+              <Link className="panel-shortcut" to={`/devices/${saved.id}`} state={{ origin: 'devices' }}>
+                مشاهده و افزودن چراغ ←
+              </Link>
+              <button type="button" className="panel-shortcut" onClick={() => setSaved(null)}>بستن</button>
+            </div>
+          </div>
+          <TopicHint id={saved.id} />
+        </section>
+      )}
 
       {/* Statistics */}
       <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -150,8 +194,8 @@ function DevicesPage() {
                 id="device-search"
                 type="text"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="نام، موقعیت یا شناسه تابلو..."
+                onChange={(event) => updateFilter('q', event.target.value)}
+                placeholder="نام، موقعیت یا شناسه تابلو…"
                 className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-input)] px-4 py-3 text-sm text-[var(--color-text)] outline-none transition focus:border-[var(--color-accent)]"
               />
             </div>
@@ -167,7 +211,7 @@ function DevicesPage() {
               <select
                 id="device-status"
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                onChange={(event) => updateFilter('status', event.target.value)}
                 className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-input)] px-4 py-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-accent)]"
               >
                 <option value="all">همه تابلوها</option>
@@ -189,7 +233,7 @@ function DevicesPage() {
             </h3>
 
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-              {isLoading ? 'در حال دریافت اطلاعات...' : `${filteredDevices.length} تابلو پیدا شد`}
+              {isLoading ? 'در حال دریافت فهرست…' : `${filteredDevices.length.toLocaleString('fa-IR')} تابلو`}
             </p>
           </div>
 
@@ -199,7 +243,7 @@ function DevicesPage() {
             disabled={isLoading}
             className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm transition hover:bg-[var(--color-surface-secondary)] disabled:opacity-50"
           >
-            بروزرسانی
+            به‌روزرسانی
           </button>
         </div>
 
@@ -237,58 +281,74 @@ function DevicesPage() {
               تابلویی پیدا نشد.
             </p>
 
-            <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-              عبارت جست‌وجو یا فیلتر وضعیت را تغییر بده.
-            </p>
+            {search || statusFilter !== 'all' ? (
+              <button type="button" className="panel-shortcut" onClick={() => setParams({}, { replace: true })}>
+                پاک کردن جست‌وجو و فیلترها
+              </button>
+            ) : (
+              <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+                هنوز تابلویی ثبت نشده است.
+              </p>
+            )}
           </div>
         )}
 
         {!isLoading && !isError && filteredDevices.length > 0 && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filteredDevices.map((device) => (
-              <Link
-                key={device.id}
-                to={`/devices/${device.id}`}
-                className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent)] hover:shadow-md"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h4 className="truncate font-bold transition group-hover:text-[var(--color-accent)]">
-                      {device.name}
-                    </h4>
+              <article key={device.id} className="flex min-w-0 flex-col gap-2">
+                <Link
+                  to={`/devices/${device.id}`}
+                  state={{ origin: 'devices' }}
+                  className="device-link flex-1 group rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-5 transition-[translate,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent)] hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h4 className="truncate font-bold transition group-hover:text-[var(--color-accent)]">
+                        {device.name}
+                      </h4>
 
-                    <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-                      {device.location}
-                    </p>
+                      <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+                        {device.location}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                        device.status === 'online'
+                          ? 'bg-[var(--color-success)]/10 text-[var(--color-success)]'
+                          : device.status === 'offline'
+                            ? 'bg-[var(--color-danger)]/10 text-[var(--color-danger)]'
+                            : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
+                      }`}
+                    >
+                      {device.status === 'online'
+                        ? 'آنلاین'
+                        : device.status === 'offline'
+                          ? 'آفلاین'
+                          : device.status}
+                    </span>
                   </div>
 
-                  <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
-                      device.status === 'online'
-                        ? 'bg-[var(--color-success)]/10 text-[var(--color-success)]'
-                        : device.status === 'offline'
-                          ? 'bg-[var(--color-danger)]/10 text-[var(--color-danger)]'
-                          : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
-                    }`}
-                  >
-                    {device.status === 'online'
-                      ? 'آنلاین'
-                      : device.status === 'offline'
-                        ? 'آفلاین'
-                        : device.status}
-                  </span>
-                </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-[var(--color-border)] pt-4">
+                    <span className="text-xs text-[var(--color-text-secondary)]">
+                      شناسه تابلو: {device.id}
+                    </span>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[var(--color-border)] pt-4">
-                  <span className="text-xs text-[var(--color-text-secondary)]">
-                    شناسه تابلو: {device.id}
-                  </span>
-
-                  <span className="text-sm font-semibold text-[var(--color-accent)]">
-                    مشاهده گزارش ←
-                  </span>
-                </div>
-              </Link>
+                    <span className="text-sm font-semibold text-[var(--color-accent)]">
+                      مشاهده گزارش ←
+                    </span>
+                  </div>
+                </Link>
+                <button
+                  type="button"
+                  className="panel-shortcut justify-center"
+                  aria-label={`ویرایش دستگاه ${device.name}`}
+                  onClick={() => setEditor({ device })}
+                >
+                  ویرایش دستگاه
+                </button>
+              </article>
             ))}
           </div>
         )}

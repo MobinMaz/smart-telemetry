@@ -47,6 +47,19 @@ export class DevicesService {
     });
   }
 
+  async update(id: number, name: string, location: string) {
+    const [device] = await this.prisma.device.updateManyAndReturn({
+      where: { id, deletedAt: null },
+      data: { name: name.trim(), location: location.trim() },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    return device;
+  }
+
   async softDelete(id: number) {
     const device = await this.prisma.device.findFirst({
       where: {

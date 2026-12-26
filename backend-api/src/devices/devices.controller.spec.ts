@@ -1,4 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { CreateDeviceDto } from './dto/create-device.dto.js';
 import { DevicesController } from './devices.controller.js';
 import { DevicesService } from './devices.service.js';
 
@@ -9,6 +11,7 @@ describe('DevicesController', () => {
     findAll: vi.fn(),
     findOne: vi.fn(),
     create: vi.fn(),
+    update: vi.fn(),
     softDelete: vi.fn(),
   };
 
@@ -56,6 +59,26 @@ describe('DevicesController', () => {
 
       expect(result).toEqual(expectedDevice);
     });
+  });
+
+  it('passes only the device ID, name and location to update', async () => {
+    await controller.update(3, { name: 'Panel', location: 'A' });
+    expect(devicesServiceMock.update).toHaveBeenCalledWith(3, 'Panel', 'A');
+  });
+
+  it.each([
+    { name: '  ', location: 'A' },
+    { name: 'Panel', location: '  ' },
+    { name: 'Panel', location: 'A', status: 'online' },
+    { name: 'Panel', location: 'A', id: 4 },
+    { name: 'x'.repeat(101), location: 'A' },
+  ])('rejects invalid metadata %o', async (input) => {
+    const pipe = new ValidationPipe({
+      whitelist: true, forbidNonWhitelisted: true, transform: true,
+    });
+    await expect(pipe.transform(input, {
+      type: 'body', metatype: CreateDeviceDto,
+    })).rejects.toThrow(BadRequestException);
   });
 
   describe('findAll', () => {

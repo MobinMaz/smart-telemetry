@@ -8,7 +8,7 @@ import type { IndicatorUpdateEvent } from '../types/indicatorUpdate'
 
 import { useTelemetryConnectionStore } from '../stores/telemetryConnectionStore'
 
-const SOCKET_URL = 'http://localhost:3000/telemetry'
+const SOCKET_URL = new URL('/telemetry', import.meta.env.VITE_API_BASE_URL).href
 
 export function useTelemetrySocket() {
   const queryClient = useQueryClient()
@@ -22,15 +22,14 @@ export function useTelemetrySocket() {
     const socket = io(SOCKET_URL, {
       transports: ['websocket'],
       autoConnect: true,
+      withCredentials: true,
     })
 
     socket.on('connect', () => {
-      console.log('Telemetry connected:', socket.id)
       setStatus('connected')
     })
 
     socket.on('indicator:update', (event: IndicatorUpdateEvent) => {
-      console.log('Indicator Update Received:', event)
 
       const queryKey = ['indicators', event.deviceId]
 
@@ -68,13 +67,21 @@ export function useTelemetrySocket() {
       })
     })
 
+    socket.on('account:changed', () => {
+      sessionStorage.setItem('account-updated', '1')
+    })
+
     socket.on('disconnect', (reason) => {
-      console.log('Telemetry disconnected:', reason)
+      if (reason === 'io server disconnect') {
+        window.dispatchEvent(new Event('session-ended'))
+      }
       setStatus('disconnected')
     })
 
     socket.on('connect_error', (error) => {
-      console.error('Telemetry connection error:', error.message)
+      if (error.message === 'Unauthorized') {
+        window.dispatchEvent(new Event('session-ended'))
+      }
       setStatus('error')
     })
 

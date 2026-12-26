@@ -399,7 +399,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Device: 'Device',
   Indicator: 'Indicator',
-  IndicatorEvent: 'IndicatorEvent'
+  IndicatorEvent: 'IndicatorEvent',
+  AdminAccount: 'AdminAccount'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "device" | "indicator" | "indicatorEvent"
+    modelProps: "device" | "indicator" | "indicatorEvent" | "adminAccount"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -641,6 +642,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminAccount: {
+      payload: Prisma.$AdminAccountPayload<ExtArgs>
+      fields: Prisma.AdminAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminAccountCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>
+        }
+        update: {
+          args: Prisma.AdminAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminAccountUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAccount>
+        }
+        groupBy: {
+          args: Prisma.AdminAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAccountCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -716,6 +791,16 @@ export const IndicatorEventScalarFieldEnum = {
 } as const
 
 export type IndicatorEventScalarFieldEnum = (typeof IndicatorEventScalarFieldEnum)[keyof typeof IndicatorEventScalarFieldEnum]
+
+
+export const AdminAccountScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  salt: 'salt',
+  hash: 'hash'
+} as const
+
+export type AdminAccountScalarFieldEnum = (typeof AdminAccountScalarFieldEnum)[keyof typeof AdminAccountScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -964,6 +1049,7 @@ export type GlobalOmitConfig = {
   device?: Prisma.DeviceOmit
   indicator?: Prisma.IndicatorOmit
   indicatorEvent?: Prisma.IndicatorEventOmit
+  adminAccount?: Prisma.AdminAccountOmit
 }
 
 /* Types for Logging */

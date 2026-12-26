@@ -2,6 +2,8 @@ import {
   Controller,
   Get,
   Post,
+  Put,
+  ParseIntPipe,
   Delete,
   Param,
   Body,
@@ -32,6 +34,11 @@ export class DevicesController {
       createDeviceDto.name,
       createDeviceDto.location,
     );
+  }
+
+  @Put(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateDeviceDto) {
+    return this.devicesService.update(id, dto.name, dto.location);
   }
 
   @Delete(':id')

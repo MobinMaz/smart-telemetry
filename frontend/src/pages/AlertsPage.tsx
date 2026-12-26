@@ -1,3 +1,6 @@
+import TelemetryStatus from '../components/ui/TelemetryStatus'
+import { Link } from 'react-router-dom'
+import { ReportSkeleton } from '../components/ui/Skeleton'
 
 import { useMemo } from 'react'
 import { useQueries } from '@tanstack/react-query'
@@ -104,6 +107,7 @@ function AlertsPage() {
     data: devices = [],
     isLoading: devicesLoading,
     isError: devicesError,
+    refetch: retryDevices,
   } = useDevices()
 
   // دریافت چراغ‌های تمام تابلوها
@@ -250,11 +254,11 @@ function AlertsPage() {
 
   if (isLoading) {
     return (
-      <main className="min-w-0 p-4 sm:p-6 lg:p-8">
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--color-border)] border-t-blue-500" />
+      <main aria-busy="true" className="min-w-0 p-4 sm:p-6 lg:p-8">
+        <div role="status" className="space-y-3">
+          <ReportSkeleton columns={4} />
           <p className="text-sm text-[var(--color-text-secondary)]">
-            در حال دریافت اطلاعات هشدارها...
+            در حال دریافت اطلاعات هشدارها…
           </p>
         </div>
       </main>
@@ -269,8 +273,11 @@ function AlertsPage() {
             دریافت اطلاعات تابلوها با خطا مواجه شد.
           </p>
           <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-            اتصال Backend و وضعیت API را بررسی کن.
+            اتصال به سرور را در تنظیمات بررسی کنید.
           </p>
+          <button type="button" className="panel-shortcut mt-4" onClick={() => void retryDevices()}>
+            تلاش مجدد
+          </button>
         </div>
       </main>
     )
@@ -292,10 +299,7 @@ function AlertsPage() {
           </div>
 
           <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-            <span className="text-xs text-[var(--color-text-secondary)]">
-              اطلاعات سامانه
-            </span>
+            <TelemetryStatus />
           </div>
         </div>
       </section>
@@ -369,14 +373,14 @@ function AlertsPage() {
               {allIndicators.length > 0 && (
                 <>
                   <div
-                    className="h-full bg-red-500 transition-all"
+                    className="h-full bg-red-500 transition-[width]"
                     style={{
                       width: `${(activeIndicators.length / allIndicators.length) * 100}%`,
                     }}
                   />
 
                   <div
-                    className="h-full bg-emerald-500 transition-all"
+                    className="h-full bg-emerald-500 transition-[width]"
                     style={{
                       width: `${(inactiveIndicators.length / allIndicators.length) * 100}%`,
                     }}
@@ -541,7 +545,11 @@ function AlertsPage() {
                       </p>
 
                       <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-                        {device?.name ?? 'تابلوی نامشخص'} · {indicator.code}
+                        {device ? (
+                        <Link className="panel-reference" to={`/devices/${device.id}`} state={{ origin: 'alerts' }}>
+                          {device.name}
+                        </Link>
+                      ) : 'تابلوی نامشخص'} · {indicator.code}
                       </p>
                     </div>
                   </div>
@@ -601,7 +609,11 @@ function AlertsPage() {
                     </p>
 
                     <p className="mt-1 truncate text-xs text-[var(--color-text-secondary)]">
-                      {event.device?.name ?? 'تابلوی نامشخص'} ·{' '}
+                      {event.device ? (
+                        <Link className="panel-reference" to={`/devices/${event.device.id}`} state={{ origin: 'alerts' }}>
+                          {event.device.name}
+                        </Link>
+                      ) : 'تابلوی نامشخص'} ·{' '}
                       {event.indicator?.code ?? '-'}
                     </p>
                   </div>

@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { AuthService } from '../auth/auth.service.js';
 import { WebsocketGateway } from './websocket.gateway.js';
 
 describe('WebsocketGateway', () => {
@@ -6,7 +7,7 @@ describe('WebsocketGateway', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [WebsocketGateway],
+      providers: [WebsocketGateway, { provide: AuthService, useValue: {} }],
     }).compile();
 
     gateway = module.get<WebsocketGateway>(WebsocketGateway);

@@ -1,13 +1,16 @@
+import TelemetryStatus from '../ui/TelemetryStatus'
 
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import api from '../../lib/api'
 import { NavLink } from 'react-router-dom'
 import companyLogo from '../../assets/brand/photo_31369757503_x.jpg'
 
 const menuItems = [
-  { label: 'نمای کلی', path: '/', icon: '▦', end: true },
-  { label: 'تابلوهای برق', path: '/devices', icon: '▤' },
-  { label: 'هشدارها', path: '/alerts', icon: '⚠' },
-  { label: 'رویدادها', path: '/events', icon: '◷' },
-  { label: 'تنظیمات', path: '/settings', icon: '⚙' },
+  { label: 'نمای کلی', path: '/', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z', end: true },
+  { label: 'تابلوهای برق', path: '/devices', icon: 'M5 2h14v20H5z M5 10h14 M9 6h1 M14 6h1 M9 14v4 M15 14v4' },
+  { label: 'هشدارها', path: '/alerts', icon: 'M12 3 2 21h20L12 3Z M12 9v5 M12 17v.2' },
+  { label: 'رویدادها', path: '/events', icon: 'M3 11a9 9 0 1 1 2 7 M3 4v7h6 M12 7v5l4 2' },
+  { label: 'تنظیمات', path: '/settings', icon: 'M3 6h5m4 0h9M3 18h10m4 0h4M8 3h4v6H8zM13 15h4v6h-4z' },
 ]
 
 interface SidebarProps {
@@ -16,6 +19,19 @@ interface SidebarProps {
 }
 
 function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const client = useQueryClient()
+  const logout = useMutation({
+    mutationFn: () => api.post('/auth/logout'),
+    onSuccess: () => {
+      const channel = new BroadcastChannel('panel-session')
+      channel.postMessage('logout')
+      channel.close()
+      client.clear()
+      window.location.replace('/login')
+    },
+    onError: () => { void client.invalidateQueries({ queryKey: ['session'] }) },
+  })
+
   return (
     <>
       {isOpen && (
@@ -23,13 +39,13 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
           type="button"
           aria-label="بستن منو"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-[var(--color-overlay)] backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[var(--color-overlay)] lg:hidden"
         />
       )}
 
       <aside
         className={`
-          fixed inset-y-0 right-0 z-50 flex w-[280px] max-w-[85vw] flex-col
+          console-nav fixed inset-y-0 right-0 z-50 flex w-[252px] max-w-[85vw] flex-col
           border-l border-[var(--color-border)]
           bg-[var(--color-surface)]
           transition-transform duration-300 ease-in-out
@@ -38,7 +54,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
         `}
       >
         {/* Brand */}
-        <div className="flex h-[92px] shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5">
+        <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-[var(--color-border)] px-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e5e7eb] bg-white p-1.5">
               <img
@@ -83,7 +99,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) => `
                 group relative flex items-center gap-3 rounded-lg px-3.5 py-3
-                text-[13px] font-medium transition-all duration-200
+                text-[13px] font-medium transition-colors duration-200
                 ${
                   isActive
                     ? 'bg-[var(--color-surface-secondary)] text-[var(--color-text)]'
@@ -108,7 +124,10 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
                       }
                     `}
                   >
-                    {item.icon}
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+                      <path d={item.icon} />
+                    </svg>
                   </span>
 
                   <span>{item.label}</span>
@@ -121,22 +140,18 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Footer */}
         <div className="shrink-0 border-t border-[var(--color-border)] p-4">
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-3.5">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" />
-
-              <p className="text-xs font-semibold text-[var(--color-text)]">
-                رابط کاربری فعال
-              </p>
-            </div>
+            <TelemetryStatus />
 
             <p className="mt-2 text-[10px] leading-5 text-[var(--color-text-secondary)]">
-              سامانه پایش و تلمتری تجهیزات الکتریکی
+              وضعیت اتصال مرورگر به سرور
             </p>
           </div>
 
-          <p className="mt-4 text-center text-[10px] text-[var(--color-text-secondary)]">
-            Data Mehvaran AI
-          </p>
+          <button type="button" className="mt-3 min-h-11 w-full rounded-xl border border-[var(--color-border)] text-sm text-white hover:bg-[var(--color-surface-secondary)]"
+            disabled={logout.isPending} onClick={() => logout.mutate()}>
+            {logout.isPending ? 'در حال خروج…' : 'خروج از حساب'}
+          </button>
+          {logout.isError && <p role="alert" className="text-white">خروج تأیید نشد. دوباره تلاش کنید.</p>}
         </div>
       </aside>
     </>

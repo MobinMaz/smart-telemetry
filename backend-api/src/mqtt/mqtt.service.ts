@@ -46,7 +46,11 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
   onModuleInit() {
     this.logger.log('Connecting to MQTT Broker...');
 
-    this.client = connect('mqtt://localhost:1883', {
+    const port = Number(process.env.MQTT_LOCAL_PORT ?? 1883);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('Invalid MQTT_LOCAL_PORT');
+    }
+    this.client = connect(`mqtt://localhost:${port}`, {
       clientId: 'nestjs-backend-api',
       reconnectPeriod: 5000,
       clean: true,

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { ReportSkeleton } from '../components/ui/Skeleton'
 
 import { useMemo, useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
@@ -51,6 +53,7 @@ function EventsPage() {
     data: devices = [],
     isLoading: devicesLoading,
     isError: devicesError,
+    refetch: retryDevices,
   } = useDevices()
 
   const indicatorsQueries = useQueries({
@@ -187,11 +190,11 @@ function EventsPage() {
 
   if (isLoading) {
     return (
-      <main className="min-w-0 p-4 sm:p-6 lg:p-8">
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--color-border)] border-t-blue-500" />
+      <main aria-busy="true" className="min-w-0 p-4 sm:p-6 lg:p-8">
+        <div role="status" className="space-y-3">
+          <ReportSkeleton columns={3} />
           <p className="text-sm text-[var(--color-text-secondary)]">
-            در حال دریافت تاریخچه رویدادها...
+            در حال دریافت تاریخچه رویدادها…
           </p>
         </div>
       </main>
@@ -205,6 +208,9 @@ function EventsPage() {
           <p className="font-bold text-red-500">
             دریافت اطلاعات تابلوها با خطا مواجه شد.
           </p>
+          <button type="button" className="panel-shortcut mt-4" onClick={() => void retryDevices()}>
+            تلاش مجدد
+          </button>
         </div>
       </main>
     )
@@ -271,16 +277,18 @@ function EventsPage() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <input
+            aria-label="جست‌وجوی رویدادها"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value)
               setPage(1)
             }}
-            placeholder="جست‌وجوی نام چراغ، کد یا تابلو..."
+            placeholder="جست‌وجوی نام چراغ، کد یا تابلو…"
             className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-3 text-sm text-[var(--color-text)] outline-none focus:border-blue-500"
           />
 
           <select
+            aria-label="فیلتر تابلو"
             value={deviceFilter}
             onChange={(event) => {
               setDeviceFilter(event.target.value)
@@ -298,6 +306,7 @@ function EventsPage() {
           </select>
 
           <select
+            aria-label="فیلتر وضعیت چراغ"
             value={statusFilter}
             onChange={(event) => {
               setStatusFilter(event.target.value)
@@ -311,6 +320,7 @@ function EventsPage() {
           </select>
 
           <select
+            aria-label="ترتیب زمانی رویدادها"
             value={sortOrder}
             onChange={(event) => {
               setSortOrder(event.target.value as 'asc' | 'desc')
@@ -356,9 +366,15 @@ function EventsPage() {
             <p className="mt-3 font-medium text-[var(--color-text)]">
               رویدادی پیدا نشد
             </p>
-            <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-              فیلترها یا عبارت جست‌وجو را تغییر بده.
-            </p>
+            {allEvents.length > 0 ? (
+              <button type="button" className="panel-shortcut mt-3" onClick={resetFilters}>
+                پاک کردن فیلترها
+              </button>
+            ) : (
+              <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+                {hasError ? 'تاریخچه به‌طور کامل دریافت نشد.' : 'پس از تغییر وضعیت چراغ‌ها، رویدادها اینجا نمایش داده می‌شوند.'}
+              </p>
+            )}
           </div>
         ) : (
           <>
@@ -403,7 +419,11 @@ function EventsPage() {
                       </td>
 
                       <td className="px-5 py-4 text-sm text-[var(--color-text)]">
-                        {event.device?.name ?? 'تابلوی نامشخص'}
+                        {event.device ? (
+                        <Link className="panel-reference" to={`/devices/${event.device.id}`} state={{ origin: 'events' }}>
+                          {event.device.name}
+                        </Link>
+                      ) : 'تابلوی نامشخص'}
                       </td>
 
                       <td className="px-5 py-4 text-xs text-[var(--color-text-secondary)]">
@@ -441,7 +461,11 @@ function EventsPage() {
 
                   <div className="flex flex-wrap justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
                     <span>
-                      {event.device?.name ?? 'تابلوی نامشخص'}
+                      {event.device ? (
+                        <Link className="panel-reference" to={`/devices/${event.device.id}`} state={{ origin: 'events' }}>
+                          {event.device.name}
+                        </Link>
+                      ) : 'تابلوی نامشخص'}
                     </span>
                     <span>{event.indicator?.code ?? '-'}</span>
                   </div>

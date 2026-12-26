@@ -53,7 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Device: 'Device',
   Indicator: 'Indicator',
-  IndicatorEvent: 'IndicatorEvent'
+  IndicatorEvent: 'IndicatorEvent',
+  AdminAccount: 'AdminAccount'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -108,6 +109,16 @@ export const IndicatorEventScalarFieldEnum = {
 } as const
 
 export type IndicatorEventScalarFieldEnum = (typeof IndicatorEventScalarFieldEnum)[keyof typeof IndicatorEventScalarFieldEnum]
+
+
+export const AdminAccountScalarFieldEnum = {
+  id: 'id',
+  username: 'username',
+  salt: 'salt',
+  hash: 'hash'
+} as const
+
+export type AdminAccountScalarFieldEnum = (typeof AdminAccountScalarFieldEnum)[keyof typeof AdminAccountScalarFieldEnum]
 
 
 export const SortOrder = {

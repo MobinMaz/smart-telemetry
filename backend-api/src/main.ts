@@ -3,6 +3,7 @@ import 'dotenv/config';
 
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { origin } from './auth/auth.service.js';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
@@ -10,7 +11,8 @@ async function bootstrap() {
 
   // Allow requests from the React frontend
   app.enableCors({
-    origin: 'http://localhost:5173',
+    origin,
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
 
@@ -22,7 +24,7 @@ async function bootstrap() {
     }),
   );
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3000, 'localhost');
 }
 
-bootstrap();
+void bootstrap();

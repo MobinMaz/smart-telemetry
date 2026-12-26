@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
+import { AuthModule } from './auth/auth.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { DevicesModule } from './devices/devices.module.js';
@@ -19,6 +20,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
     PrismaModule, // این خط اضافه شد
 
+    AuthModule,
     DevicesModule,
     IndicatorsModule,
     MqttModule,

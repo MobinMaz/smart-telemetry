@@ -1,4 +1,5 @@
 
+import { useRef, type ComponentRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Text } from '@react-three/drei'
 import type { Indicator } from '../../types/indicator'
@@ -319,24 +320,34 @@ function ElectricalPanel({
   indicators,
   name,
 }: ElectricalPanelProps) {
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null)
+
   return (
-    <section className="w-full overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
-      <div className="border-b border-[var(--color-border)] p-4">
+    <section className="panel-view min-w-0 w-full overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
         <h2 className="font-bold text-[var(--color-text)]">
           مدل سه‌بعدی تابلو برق
         </h2>
-
-        <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
-          وضعیت چراغ‌ها مطابق اطلاعات دریافتی از سامانه است.
-        </p>
+        <button
+          type="button"
+          className="flex min-h-10 items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 text-xs font-bold text-[var(--color-accent)] transition-colors hover:bg-[var(--tint)]"
+          onClick={() => controls.current?.reset()}
+        >
+          <svg aria-hidden="true" width="17" height="17" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+            <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+          </svg>
+          بازنشانی نما
+        </button>
       </div>
 
-      <div className="h-[380px] w-full sm:h-[480px] lg:h-[560px]">
+      <div className="panel-stage">
         <Canvas
-          camera={{ position: [7, 5, 11], fov: 42 }}
+          frameloop="demand"
+          camera={{ position: [3, 1.8, 9.2], fov: 42 }}
           dpr={[1, 1.5]}
         >
-          <color attach="background" args={['#111827']} />
+          {/* The transparent canvas reveals the static drafting grid. */}
 
           <ambientLight intensity={1.5} />
 
@@ -369,6 +380,7 @@ function ElectricalPanel({
           <IndicatorLayout indicators={indicators} />
 
           <OrbitControls
+            ref={controls}
             enableDamping
             dampingFactor={0.06}
             minDistance={5}
@@ -378,8 +390,12 @@ function ElectricalPanel({
         </Canvas>
       </div>
 
-      <div className="border-t border-[var(--color-border)] px-4 py-3 text-xs text-[var(--color-text-secondary)]">
-        {indicators.length.toLocaleString('fa-IR')} چراغ ثبت‌شده روی این تابلو
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] px-4 py-3 text-xs leading-6 text-[var(--color-text-secondary)]">
+        <span className="font-bold text-[var(--color-text)]">
+          {indicators.length.toLocaleString('fa-IR')} چراغ ثبت‌شده روی این تابلو
+        </span>
+        <span>برای چرخش بکشید و برای بزرگ‌نمایی از اسکرول یا دو انگشت استفاده کنید.</span>
+        <span className="basis-full">وضعیت چراغ‌ها مطابق اطلاعات دریافتی از سامانه است.</span>
       </div>
     </section>
   )

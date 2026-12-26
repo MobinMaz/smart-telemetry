@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -22,16 +23,23 @@ export class IndicatorsService {
       throw new NotFoundException('Device not found');
     }
 
-    return this.prisma.indicator.create({
-      data: {
-        code: dto.code,
-        name: dto.name,
-        description: dto.description,
-        color: dto.color,
-        isOn: dto.isOn ?? false,
-        deviceId,
-      },
-    });
+    try {
+      return await this.prisma.indicator.create({
+        data: {
+          code: dto.code,
+          name: dto.name,
+          description: dto.description,
+          color: dto.color,
+          isOn: dto.isOn ?? false,
+          deviceId,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException('Indicator code already exists on this device');
+      }
+      throw error;
+    }
   }
 
   async findByDevice(deviceId: number) {

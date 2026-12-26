@@ -51,3 +51,10 @@ model IndicatorEvent {
 
   @@index([indicatorId, occurredAt])
 }
+
+model AdminAccount {
+  id       Int    @id @default(1)
+  username String @db.VarChar(64)
+  salt     String @db.VarChar(32)
+  hash     String @db.VarChar(64)
+}
