@@ -120,6 +120,32 @@ describe('DevicesService', () => {
   });
 
   describe('softDelete', () => {
+    it('marks an active device deleted and offline without removing its record', async () => {
+      const activeDevice = {
+        id: 3,
+        name: 'Test panel',
+        location: 'Test site',
+        status: 'online',
+      };
+      const deletedDevice = {
+        ...activeDevice,
+        status: 'offline',
+        deletedAt: new Date('2026-12-26T12:00:00.000Z'),
+      };
+      prismaMock.device.findFirst.mockResolvedValue(activeDevice);
+      prismaMock.device.update.mockResolvedValue(deletedDevice);
+
+      await expect(service.softDelete(activeDevice.id)).resolves.toEqual(deletedDevice);
+
+      expect(prismaMock.device.findFirst).toHaveBeenCalledWith({
+        where: { id: activeDevice.id, deletedAt: null },
+      });
+      expect(prismaMock.device.update).toHaveBeenCalledWith({
+        where: { id: activeDevice.id },
+        data: { deletedAt: expect.any(Date), status: 'offline' },
+      });
+    });
+
     it('should throw NotFoundException when device is already deleted', async () => {
       prismaMock.device.findFirst.mockResolvedValue(null);
 

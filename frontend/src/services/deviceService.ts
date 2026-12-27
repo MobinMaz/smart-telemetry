@@ -8,6 +8,10 @@ export const getDevices = async (): Promise<Device[]> => {
   return response.data
 }
 
+export async function deleteDevice(id: number): Promise<void> {
+  await api.delete(`/devices/${id}`)
+}
+
 export type DeviceFields = Pick<Device, 'name' | 'location'>
 
 export async function saveDevice(fields: DeviceFields, id?: number) {

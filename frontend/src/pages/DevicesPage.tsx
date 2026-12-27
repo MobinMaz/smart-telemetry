@@ -1,9 +1,10 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { useDevices } from '../hooks/useDevices'
 import DeviceEditor, { TopicHint } from '../components/DeviceEditor'
+import DeviceDeleteDialog from '../components/DeviceDeleteDialog'
 import type { Device } from '../types/device'
 import Skeleton from '../components/ui/Skeleton'
 
@@ -39,6 +40,13 @@ function DeviceSkeleton() {
 function DevicesPage() {
   const [editor, setEditor] = useState<{ device: Device | null } | null>(null)
   const [saved, setSaved] = useState<Device | null>(null)
+  const [deleting, setDeleting] = useState<Device | null>(null)
+  const [deleted, setDeleted] = useState<Device | null>(null)
+  const deviceListHeading = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (deleted) deviceListHeading.current?.focus()
+  }, [deleted])
 
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
@@ -109,6 +117,18 @@ function DevicesPage() {
           onSaved={(device) => {
             setEditor(null)
             setSaved(device)
+            setDeleted(null)
+          }}
+        />
+      )}
+
+      {deleting && (
+        <DeviceDeleteDialog
+          device={deleting}
+          onCancel={() => setDeleting(null)}
+          onDeleted={(device) => {
+            setDeleting(null)
+            setDeleted(device)
           }}
         />
       )}
@@ -125,6 +145,19 @@ function DevicesPage() {
             </div>
           </div>
           <TopicHint id={saved.id} />
+        </section>
+      )}
+
+      {deleted && (
+        <section className="mb-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="text-sm font-bold">
+              {deleted.name} از فهرست فعال خارج شد.
+            </p>
+            <button type="button" className="panel-shortcut" onClick={() => setDeleted(null)}>
+              بستن
+            </button>
+          </div>
         </section>
       )}
 
@@ -228,7 +261,7 @@ function DevicesPage() {
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-bold">
+            <h3 ref={deviceListHeading} tabIndex={-1} className="font-bold">
               فهرست تابلوها
             </h3>
 
@@ -340,14 +373,28 @@ function DevicesPage() {
                     </span>
                   </div>
                 </Link>
-                <button
-                  type="button"
-                  className="panel-shortcut justify-center"
-                  aria-label={`ویرایش دستگاه ${device.name}`}
-                  onClick={() => setEditor({ device })}
-                >
-                  ویرایش دستگاه
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    className="panel-shortcut justify-center"
+                    aria-label={`ویرایش تابلو ${device.name}`}
+                    onClick={() => setEditor({ device })}
+                  >
+                    ویرایش
+                  </button>
+                  <button
+                    type="button"
+                    className="panel-shortcut justify-center text-[var(--color-danger)]"
+                    aria-label={`حذف نرم تابلو ${device.name}`}
+                    onClick={() => {
+                      setSaved(null)
+                      setDeleted(null)
+                      setDeleting(device)
+                    }}
+                  >
+                    حذف نرم
+                  </button>
+                </div>
               </article>
             ))}
           </div>
